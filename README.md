@@ -21,7 +21,7 @@ Built by a UX Researcher actively job hunting. Because spreadsheets alone don't 
 ## 🚀 Setup (5 minutes)
 
 ### Step 1 — Copy the Google Sheet template
-👉 [Click here to copy the template](#) *(add your template link here)*
+👉 [[Click here to copy the template](https://docs.google.com/spreadsheets/d/1lcMzKJI4LwhTv-epw0Pk9-xsajdpVwlqHzLlUB1uMmg/edit?gid=0#gid=0)](#) *(add your template link here)*
 
 The sheet has these columns:
 | Company | Job Post | Position | Location | City | Salary | Situation | Reason of Rejected | Job Location | Cover letter | Recruiter Name | Date of Apply |
