@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:Google Sans,Arial,sans-serif;font-size:13px;background:#f8f9fa;color:#202124;padding:12px;}
+.tab-row{display:flex;gap:0;margin-bottom:14px;background:#fff;border:1px solid #e8eaed;border-radius:8px;overflow:hidden;}
+.tab{flex:1;padding:8px 4px;text-align:center;font-size:12px;cursor:pointer;color:#5f6368;border:none;background:transparent;}
+.tab.active{background:#1a73e8;color:#fff;font-weight:500;}
+.page{display:none;}
+.page.active{display:block;}
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+.mc{background:#fff;border-radius:8px;padding:10px 12px;border:1px solid #e8eaed;}
+.mc-label{font-size:11px;color:#5f6368;margin-bottom:3px;}
+.mc-val{font-size:22px;font-weight:500;color:#202124;}
+.mc-val.amber{color:#b06000;}
+.mc-val.red{color:#c5221f;}
+.mc-val.green{color:#137333;}
+.pbar{background:#e8eaed;border-radius:3px;height:4px;overflow:hidden;margin-top:4px;}
+.pfill{height:100%;border-radius:3px;}
+.section{background:#fff;border-radius:8px;padding:10px 12px;border:1px solid #e8eaed;margin-bottom:10px;}
+.section-title{font-size:12px;font-weight:500;color:#202124;margin-bottom:8px;}
+.badge{display:inline-block;font-size:10px;font-weight:500;padding:2px 7px;border-radius:12px;}
+.br{background:#fce8e6;color:#c5221f;}
+.bw{background:#fef7e0;color:#b06000;}
+.bn{background:#f1f3f4;color:#5f6368;}
+.job-row{padding:6px 0;border-bottom:1px solid #f1f3f4;display:flex;flex-direction:column;gap:2px;}
+.job-row:last-child{border-bottom:none;}
+.job-company{font-weight:500;font-size:12px;}
+.job-pos{font-size:11px;color:#5f6368;}
+.job-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:3px;}
+.reason{font-size:10px;color:#9aa0a6;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:6px;}
+.bar-item{display:flex;align-items:center;gap:6px;margin-bottom:5px;font-size:11px;}
+.bar-label{width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#5f6368;flex-shrink:0;}
+.bar-track{flex:1;background:#e8eaed;border-radius:3px;height:8px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:3px;background:#1a73e8;}
+.bar-count{font-size:10px;color:#9aa0a6;width:14px;text-align:right;flex-shrink:0;}
+.filter-row{display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap;}
+.fb{font-size:11px;padding:3px 9px;border-radius:12px;border:1px solid #dadce0;background:#fff;cursor:pointer;color:#5f6368;}
+.fb.active{background:#1a73e8;color:#fff;border-color:#1a73e8;}
+.refresh-btn{width:100%;padding:8px;background:#1a73e8;color:#fff;border:none;border-radius:6px;font-size:12px;cursor:pointer;margin-bottom:10px;font-family:inherit;}
+.refresh-btn:hover{background:#1557b0;}
+.sync-info{font-size:10px;color:#9aa0a6;text-align:center;margin-bottom:10px;}
+.err{background:#fce8e6;border-radius:6px;padding:8px 10px;font-size:11px;color:#c5221f;margin-bottom:10px;}
+.mood-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+.mood-btn{background:#fff;border:1px solid #e8eaed;border-radius:10px;padding:12px 6px;cursor:pointer;text-align:center;font-family:inherit;transition:all 0.15s;}
+.mood-btn:hover{border-color:#1a73e8;}
+.mood-btn.selected{border:2px solid #1a73e8;background:#e8f0fe;}
+.mood-icon{font-size:22px;display:block;margin-bottom:4px;}
+.mood-label{font-size:11px;color:#5f6368;display:block;}
+.mood-msg-box{border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:13px;line-height:1.6;display:none;}
+.mood-msg-box.rejected{background:#fce8e6;color:#b3261e;border:1px solid #f5c2c0;}
+.mood-msg-box.waiting{background:#fef7e0;color:#7d5700;border:1px solid #fde68a;}
+.mood-msg-box.interview{background:#e6f4ea;color:#1e6e34;border:1px solid #a8d5b5;}
+.mood-msg-box.sent{background:#e8f0fe;color:#1a4a9e;border:1px solid #b3c8f5;}
+.mood-msg-box.burnt{background:#f3e8fd;color:#5b2b8c;border:1px solid #d4a8f5;}
+.mood-log{margin-top:4px;}
+.mood-entry{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #f1f3f4;font-size:12px;}
+.mood-entry:last-child{border-bottom:none;}
+.mood-entry-icon{font-size:16px;width:22px;text-align:center;}
+.mood-entry-info{flex:1;}
+.mood-entry-label{font-weight:500;color:#202124;}
+.mood-entry-time{font-size:10px;color:#9aa0a6;}
+.mood-entry-note{font-size:11px;color:#5f6368;margin-top:1px;}
+.note-input{width:100%;border:1px solid #e8eaed;border-radius:6px;padding:7px 10px;font-size:12px;font-family:inherit;resize:none;margin-top:10px;background:#fff;color:#202124;}
+.note-input:focus{outline:none;border-color:#1a73e8;}
+.log-btn{width:100%;padding:8px;background:#34a853;color:#fff;border:none;border-radius:6px;font-size:12px;cursor:pointer;margin-top:8px;font-family:inherit;}
+.log-btn:hover{background:#2d8f47;}
+.empty-log{font-size:12px;color:#9aa0a6;text-align:center;padding:20px 0;}
+.streak-box{background:#fff;border:1px solid #e8eaed;border-radius:8px;padding:10px 12px;margin-bottom:14px;display:flex;align-items:center;gap:10px;}
+.streak-num{font-size:22px;font-weight:500;color:#e37400;}
+.streak-label{font-size:12px;color:#5f6368;line-height:1.4;}
+</style>
+</head>
+<body>
+
+<div class="tab-row">
+  <button class="tab active" onclick="switchTab('dashboard',this)">📊 داشبورد</button>
+  <button class="tab" onclick="switchTab('mood',this)">💙 موود</button>
+</div>
+
+<div id="page-dashboard" class="page active">
+  <button class="refresh-btn" onclick="loadData()">↻ بروزرسانی از شیت</button>
+  <div class="sync-info" id="sync-info">در حال بارگذاری...</div>
+  <div id="err-box" style="display:none" class="err"></div>
+
+  <div class="metric-grid">
+    <div class="mc"><div class="mc-label">کل اپلای</div><div class="mc-val" id="m-total">—</div></div>
+    <div class="mc"><div class="mc-label">Response rate</div><div class="mc-val green" id="m-rate">—</div></div>
+    <div class="mc">
+      <div class="mc-label">در انتظار</div>
+      <div class="mc-val amber" id="m-wait">—</div>
+      <div class="pbar"><div class="pfill" id="p-wait" style="background:#f9ab00;width:0%"></div></div>
+    </div>
+    <div class="mc">
+      <div class="mc-label">رد شده</div>
+      <div class="mc-val red" id="m-rej">—</div>
+      <div class="pbar"><div class="pfill" id="p-rej" style="background:#e8453c;width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">دلایل رد شدن</div>
+    <div id="reasons-chart"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">کشورها</div>
+    <div id="countries-chart"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">همه اپلیکیشن‌ها</div>
+    <div class="filter-row" id="filter-row"></div>
+    <div id="jobs-list"></div>
+  </div>
+</div>
+
+<div id="page-mood" class="page">
+  <div class="section-title" style="margin-bottom:12px;">الان چه حسی داری؟</div>
+
+  <div class="mood-grid">
+    <button class="mood-btn" onclick="selectMood('rejected')" id="mb-rejected">
+      <span class="mood-icon">😔</span>
+      <span class="mood-label">غمگینم</span>
+      <span style="font-size:10px;color:#9aa0a6;">رد شدم</span>
+    </button>
+    <button class="mood-btn" onclick="selectMood('waiting')" id="mb-waiting">
+      <span class="mood-icon">😟</span>
+      <span class="mood-label">ناامیدم</span>
+      <span style="font-size:10px;color:#9aa0a6;">در انتظار</span>
+    </button>
+    <button class="mood-btn" onclick="selectMood('sent')" id="mb-sent">
+      <span class="mood-icon">🙂</span>
+      <span class="mood-label">امیدوارم</span>
+      <span style="font-size:10px;color:#9aa0a6;">فرستادم</span>
+    </button>
+    <button class="mood-btn" onclick="selectMood('interview')" id="mb-interview">
+      <span class="mood-icon">🎉</span>
+      <span class="mood-label">خوشحالم!</span>
+      <span style="font-size:10px;color:#9aa0a6;">مصاحبه!</span>
+    </button>
+    <button class="mood-btn" onclick="selectMood('burnt')" id="mb-burnt">
+      <span class="mood-icon">😮‍💨</span>
+      <span class="mood-label">خسته‌ام</span>
+      <span style="font-size:10px;color:#9aa0a6;">burn out</span>
+    </button>
+    <button class="mood-btn" onclick="selectMood('neutral')" id="mb-neutral">
+      <span class="mood-icon">😐</span>
+      <span class="mood-label">خنثی</span>
+      <span style="font-size:10px;color:#9aa0a6;">روز معمولی</span>
+    </button>
+  </div>
+
+  <div class="mood-msg-box" id="mood-msg"></div>
+
+  <div id="note-area" style="display:none;">
+    <textarea class="note-input" id="mood-note" rows="2" placeholder="چیزی میخوای اضافه کنی؟ (اختیاری)"></textarea>
+    <button class="log-btn" onclick="saveMood()">ثبت موود</button>
+  </div>
+
+  <div class="section" style="margin-top:14px;">
+    <div class="section-title" style="margin-bottom:8px;">تاریخچه</div>
+    <div id="mood-log-list"><div class="empty-log">هنوز موودی ثبت نشده</div></div>
+  </div>
+</div>
+
+<script>
+let jobs = [], currentFilter = 'all', selectedMood = null, moodLog = [];
+
+const MOOD_DATA = {
+  rejected: {
+    icon: '😔',
+    label: 'غمگین',
+    cls: 'rejected',
+    msgs: [
+      'رد شدن درد داره، این رو می‌دونم. ولی هر "نه" یه قدم به "بله" درسته نزدیکت می‌کنه.',
+      'این یه شکست نیست — این یه عدم تطابق بود. جای بهتری منتظرته.',
+      'هر UX researcher موفقی که می‌شناسم، ده‌ها رد شدن پشت سرشه. تو تنها نیستی.',
+      'اجازه بده غمگین باشی. و بعد فردا دوباره بلند شو. این سفر طولانیه.'
+    ]
+  },
+  waiting: {
+    icon: '😟',
+    label: 'ناامید',
+    cls: 'waiting',
+    msgs: [
+      'انتظار سخت‌ترین قسمته. ولی یعنی هنوز در بازه — هنوز همه چیز ممکنه.',
+      'نفس عمیق. تو کارتو کردی، حالا نوبت آون‌هاست.',
+      'این سکوت معمولاً یعنی مشغولن، نه اینکه فراموشت کردن.',
+      'ناامید بودن طبیعیه. ولی یادت باشه ۵ تا پوزیشن هنوز open هستن!'
+    ]
+  },
+  sent: {
+    icon: '🙂',
+    label: 'امیدوار',
+    cls: 'sent',
+    msgs: [
+      'عالیه! هر اپلیکیشن یه شانسه. انگشت‌هات رو ضربدر کن! 🤞',
+      'کارتو کردی — حالا به خودت اعتماد کن.',
+      'این قدم مهمیه. افرین که ادامه می‌دی!'
+    ]
+  },
+  interview: {
+    icon: '🎉',
+    label: 'خوشحال',
+    cls: 'interview',
+    msgs: [
+      '🎊 این خبر فوق‌العاده‌ست! تلاشت نتیجه داد!',
+      'مصاحبه یعنی اون‌ها بهت علاقه دارن! برو و خودتو نشون بده!',
+      'این لحظه رو جشن بگیر! بعداً برای مصاحبه آماده بشیم.',
+      '✨ می‌دونستم که موقعیت‌های خوبی در راهه! این فقط شروعه!'
+    ]
+  },
+  burnt: {
+    icon: '😮‍💨',
+    label: 'خسته',
+    cls: 'burnt',
+    msgs: [
+      'خستگی نشانه‌ی تلاشه. اجازه بده امروز استراحت کنی — فردا با انرژی بیشتری برمی‌گردی.',
+      'job hunting marathon هست، نه sprint. گاهی باید نفس بگیری.',
+      'امروز کمپیوتر رو ببند، یه چیز خوشایند انجام بده. فردا ادامه بده.',
+      'هیچ‌کس نمی‌تونه هر روز در اوج باشه. مراقب خودت باش.'
+    ]
+  },
+  neutral: {
+    icon: '😐',
+    label: 'خنثی',
+    cls: 'sent',
+    msgs: [
+      'روز عادی هم ارزشمنده. ادامه بده!',
+      'ثبات مهمه — داری می‌ری جلو.'
+    ]
+  }
+};
+
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('page-' + tab).classList.add('active');
+}
+
+function selectMood(mood) {
+  selectedMood = mood;
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('mb-' + mood).classList.add('selected');
+
+  const data = MOOD_DATA[mood];
+  const msgs = data.msgs;
+  const msg = msgs[Math.floor(Math.random() * msgs.length)];
+
+  const box = document.getElementById('mood-msg');
+  box.className = 'mood-msg-box ' + data.cls;
+  box.textContent = msg;
+  box.style.display = 'block';
+  document.getElementById('note-area').style.display = 'block';
+}
+
+function saveMood() {
+  if (!selectedMood) return;
+  const note = document.getElementById('mood-note').value.trim();
+  const data = MOOD_DATA[selectedMood];
+  const now = new Date();
+  const time = now.toLocaleDateString('fa-IR', {month:'short', day:'numeric'}) + ' ' +
+               now.toLocaleTimeString('fa-IR', {hour:'2-digit', minute:'2-digit'});
+
+  moodLog.unshift({ mood: selectedMood, icon: data.icon, label: data.label, time, note });
+
+  document.getElementById('mood-note').value = '';
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('mood-msg').style.display = 'none';
+  document.getElementById('note-area').style.display = 'none';
+  selectedMood = null;
+
+  renderMoodLog();
+}
+
+function renderMoodLog() {
+  const el = document.getElementById('mood-log-list');
+  if (moodLog.length === 0) {
+    el.innerHTML = '<div class="empty-log">هنوز موودی ثبت نشده</div>';
+    return;
+  }
+  el.innerHTML = moodLog.map(e => `
+    <div class="mood-entry">
+      <span class="mood-entry-icon">${e.icon}</span>
+      <div class="mood-entry-info">
+        <div class="mood-entry-label">${e.label}</div>
+        <div class="mood-entry-time">${e.time}</div>
+        ${e.note ? '<div class="mood-entry-note">' + e.note + '</div>' : ''}
+      </div>
+    </div>`).join('');
+}
+
+function normStatus(s) {
+  if (!s) return '';
+  const l = String(s).toLowerCase();
+  if (l.includes('reject')) return 'Rejected';
+  if (l.includes('wait')) return 'Waiting';
+  return s;
+}
+
+function showErr(msg) {
+  const b = document.getElementById('err-box');
+  b.style.display = 'block';
+  b.textContent = msg;
+}
+
+function loadData() {
+  document.getElementById('sync-info').textContent = 'در حال بارگذاری...';
+  document.getElementById('err-box').style.display = 'none';
+  google.script.run
+    .withSuccessHandler(function(result) {
+      try {
+        const parsed = JSON.parse(result);
+        const headers = parsed.headers;
+        const rows = parsed.rows;
+        const findCol = (name) => headers.findIndex(h => String(h).toLowerCase().includes(name.toLowerCase()));
+        const iComp   = findCol('company');
+        const iPos    = findCol('position');
+        const iCity   = findCol('city');
+        const iLoc    = findCol('location');
+        const iSit    = findCol('situation');
+        const iReason = findCol('reason');
+        const iCL     = findCol('cover');
+        const iDate   = findCol('date');
+        jobs = rows.map(r => ({
+          company:  r[iComp]  || '',
+          position: r[iPos]   || '',
+          city:     r[iCity]  || '',
+          country:  r[iLoc]   || '',
+          status:   normStatus(r[iSit] || ''),
+          reason:   r[iReason]|| '',
+          cl:       r[iCL]    || 'No',
+          date:     r[iDate]  || ''
+        })).filter(j => j.company && j.company.trim() !== '');
+        renderAll();
+        const now = new Date();
+        document.getElementById('sync-info').textContent = 'آخرین بروزرسانی: ' + now.toLocaleTimeString('fa-IR');
+      } catch(e) {
+        showErr('خطا: ' + e.message);
+      }
+    })
+    .withFailureHandler(function(err) {
+      showErr('خطا در اتصال: ' + err.message);
+      document.getElementById('sync-info').textContent = 'ناموفق';
+    })
+    .getData();
+}
+
+function renderAll() {
+  const total    = jobs.length;
+  const waiting  = jobs.filter(j => j.status === 'Waiting').length;
+  const rejected = jobs.filter(j => j.status === 'Rejected').length;
+  const responded= jobs.filter(j => j.status !== '').length;
+  document.getElementById('m-total').textContent = total;
+  document.getElementById('m-wait').textContent  = waiting;
+  document.getElementById('m-rej').textContent   = rejected;
+  document.getElementById('m-rate').textContent  = Math.round(responded / total * 100) + '%';
+  document.getElementById('p-wait').style.width  = Math.round(waiting  / total * 100) + '%';
+  document.getElementById('p-rej').style.width   = Math.round(rejected / total * 100) + '%';
+
+  const reasons = {};
+  jobs.filter(j => j.status === 'Rejected' && j.reason && j.reason.trim()).forEach(j => {
+    reasons[j.reason] = (reasons[j.reason] || 0) + 1;
+  });
+  const maxR = Math.max(...Object.values(reasons), 1);
+  document.getElementById('reasons-chart').innerHTML = Object.entries(reasons)
+    .sort((a,b) => b[1]-a[1])
+    .map(([r,c]) => `<div class="bar-item">
+      <span class="bar-label" title="${r}">${r}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(c/maxR*100)}%"></div></div>
+      <span class="bar-count">${c}</span>
+    </div>`).join('') || '<span style="font-size:11px;color:#9aa0a6;">داده‌ای موجود نیست</span>';
+
+  const countries = {};
+  jobs.forEach(j => { if (j.country && j.country.trim()) countries[j.country] = (countries[j.country]||0)+1; });
+  const maxC = Math.max(...Object.values(countries), 1);
+  const colors = ['#1a73e8','#0f9d58','#f4b400','#db4437','#ab47bc'];
+  document.getElementById('countries-chart').innerHTML = Object.entries(countries)
+    .sort((a,b) => b[1]-a[1])
+    .map(([c,n],i) => `<div class="bar-item">
+      <span class="bar-label">${c}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(n/maxC*100)}%;background:${colors[i%colors.length]}"></div></div>
+      <span class="bar-count">${n}</span>
+    </div>`).join('');
+
+  renderFilterBtns(total, waiting, rejected);
+  renderJobs();
+}
+
+function renderFilterBtns(total, waiting, rejected) {
+  const other = total - waiting - rejected;
+  document.getElementById('filter-row').innerHTML = [
+    ['all',      'همه ('    + total    + ')'],
+    ['Waiting',  'انتظار (' + waiting  + ')'],
+    ['Rejected', 'رد ('     + rejected + ')'],
+    ['other',    'سایر ('   + other    + ')']
+  ].map(([f,l]) => `<button class="fb${currentFilter===f?' active':''}" onclick="setFilter('${f}',this)">${l}</button>`).join('');
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.fb').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderJobs();
+}
+
+function renderJobs() {
+  const filtered = currentFilter === 'all' ? jobs :
+    currentFilter === 'other' ? jobs.filter(j => j.status !== 'Waiting' && j.status !== 'Rejected') :
+    jobs.filter(j => j.status === currentFilter);
+  document.getElementById('jobs-list').innerHTML = filtered.map(j => `
+    <div class="job-row">
+      <div class="job-company">${j.company}</div>
+      <div class="job-pos">${j.position || '—'} · ${j.city || '—'}</div>
+      <div class="job-bottom">
+        <span class="reason">${j.reason || j.date || ''}</span>
+        ${j.status==='Rejected'?'<span class="badge br">Rejected</span>':
+          j.status==='Waiting' ?'<span class="badge bw">Waiting</span>' :
+          '<span class="badge bn">—</span>'}
+      </div>
+    </div>`).join('') || '<span style="font-size:11px;color:#9aa0a6;padding:8px 0;display:block;">موردی یافت نشد</span>';
+}
+
+loadData();
+</script>
+</body>
+</html>
